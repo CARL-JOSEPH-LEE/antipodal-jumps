@@ -1,0 +1,363 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[hmargin=30mm,vmargin=29mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,hyperref}
+\definecolor{link}{RGB}{0,0,145}
+\hypersetup{hypertexnames=false,unicode=true,colorlinks=true,allcolors=link,
+ pdfauthor={Zhongshu Li},pdftitle={Long Antipodal Runs on Acyclic Cubes},
+ pdfsubject={Combinatorial optimization},
+ pdfkeywords={Acyclic unique sink orientations, antipodal jumps, policy iteration, Gray codes},pdflang={en},
+ bookmarksopen=true,bookmarksnumbered=true}
+\setlength{\parindent}{16pt}
+\setlength{\emergencystretch}{1.6em}
+\linespread{1.055}
+\clubpenalty=9900\widowpenalty=9900\displaywidowpenalty=9800
+\raggedbottom
+\setcounter{tocdepth}{1}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{prop}[theorem]{Proposition}
+\newcommand{\Hd}[1]{\par\medskip\noindent\textbf{#1}\quad}
+\newcommand{\refn}[1]{\unskip\nobreak\hspace{.06em}\textsuperscript{\normalfont\scriptsize\hyperlink{ref#1}{[#1]}}}
+\newcommand{\first}[1]{\hypertarget{cite#1}{}\refn{#1}}
+\newcommand{\entry}[2]{\item[\hypertarget{ref#1}{\hyperlink{cite#1}{\normalfont[#1]}}] #2}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Qb}{\{0,1\}}
+\newcommand{\len}{\ell}
+\newcommand{\alg}{\textsc{SwitchAll}}
+\newcommand{\repo}{https://github.com/CARL-JOSEPH-LEE/antipodal-jumps}
+\newcommand{\git}{\repo/blob/bda428a2108030b852a94eecbca8fdd409028542}
+\newcommand{\gold}{https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/f42963b3848633fe23dfe4428f39f006f687d726/lean/Conjectures/AiFoundations/AntipodalJumps.lean}
+\newcommand{\gcode}[2]{\href{\gold\#L#1}{#2}}
+\newcommand{\pcode}[3]{\href{\git/Paper/#1.lean\#L#2}{#3}}
+\newcommand{\supp}{\repo/blob/b6c600ec8d573e420df81781e35e3df6be014ea4}
+\newcommand{\scode}[3]{\href{\supp/Paper/#1.lean\#L#2}{#3}}
+\begin{document}
+\pdfbookmark[0]{Long Antipodal Runs on Acyclic Cubes}{title}
+\begin{center}
+\vspace*{5pt}
+{\fontsize{17.28}{21}\selectfont Long Antipodal Runs on Acyclic Cubes\par}
+\vspace{10pt}
+{\large\hypersetup{urlcolor=black}\href{https://orcid.org/0009-0000-8241-0182}{Zhongshu Li}\par}
+\vspace{2pt}
+{\normalsize\hypersetup{urlcolor=black}\href{https://www.goldbach.tech/}{Our Goldbach Community}\par}
+\end{center}
+\vspace{2pt}
+\begin{abstract}
+On an acyclic unique sink orientation of the binary cube, flip all outgoing coordinates at once. How long can this rule take from many different starting points? In dimension \(d+e\), with \(e\ge1\), require a common running time on a fraction of at least \(1-2^{-e}\) of the vertices. This time is at most \(2^d\). We attain at least \(2^{d-(2+o(1))\sqrt{d\log_2 d}}\) jumps, uniformly in \(e\). The worst time and the maximum uniform-start mean thus have exponential base two, refuting the Fibonacci ceiling for \alg{} stated by Hansen and Zwick. Kozma also obtained base two for the worst case. Our bound reduces the loss in the exponent. Our proof realizes prescribed jumps by interpolating monotone contractions, then constructs the interpolation data from a reflected Gray code. We formalize the results in Lean~4.
+\end{abstract}
+
+\section{How many jumps?}\label{sec:question}
+At a vertex of a cube, each outgoing edge offers a change of one bit. Taking all these changes at once can cross a face of arbitrarily high dimension in a single step. Can this rule still require almost as many steps, on the exponential scale, as there are vertices?
+
+An \emph{acyclic unique sink orientation} (AUSO) of \(\Qb^n\) has no directed cycle and has exactly one sink on every face, including the whole cube. Write \(Jx\) for the vertex obtained by flipping all outgoing coordinates of \(x\). This is the \emph{BottomAntipodal} rule of Schurr and Szab\'o,\first{1} also called \alg{} in the study of policy iteration.\first{2} Its running time \(T(x)\) is the least integer \(t\ge0\) with \(J^{t+1}x=J^tx\). We count changes of vertex. Counting the final query adds one.
+
+In Conjecture~3.3.2 of Hansen's dissertation,\refn{2} Hansen and Zwick predicted an upper bound of \(F_{n+2}\) iterations, where \(F_0=0\) and \(F_1=1\). They proposed this bound via an extremal problem about binary matrices. Hollanders\first{3} asked whether the matrix lower bound \(\Omega(1.4269^n)\) extends to actual AUSOs. We answer yes and exceed the Fibonacci ceiling in every sufficiently large dimension. We can even specify how many starting points may fail to share a long running time.
+
+\begin{theorem}[Length and frequency]\label{main}
+Let \(C(d,e)\) be the largest integer \(m\) for which some AUSO of the \((d+e)\)-cube satisfies \(T(x)=m\) at all but at most \(2^d\) vertices. For integers \(d\ge0\) and \(e\ge1\),
+\[
+ C(d,e)\le 2^d.
+\]
+As \(d\to\infty\), uniformly in \(e\ge1\),
+\[
+ C(d,e)\ \ge\ 2^{\,d-(2+o(1))\sqrt{d\log_2 d}}.
+\]
+\end{theorem}
+
+The upper bound has a short explanation. The \(m\) vertices visited after the start have times \(m-1,\ldots,0\), so all \(m\) must be exceptions.
+
+\newpage
+For the lower bound we put a long orbit on a face of dimension at most \(d\). We then send every exterior vertex to its first point in one jump. The face is the entire allowance for exceptions when its dimension is \(d\).
+
+\begin{corollary}\label{rate}
+For each \(1<b<2\) there is an integer \(D\ge1\) such that, for all sufficiently large \(n\), some AUSO has a common time \(m>b^n\) on a fraction at least \(1-2^{-\lfloor n/D\rfloor}\) of its vertices. If \(H(n)\) and \(A(n)\) are the maxima over AUSOs of the worst and uniform-mean times, respectively, then
+\[
+ \lim_{n\to\infty} A(n)^{1/n}=\lim_{n\to\infty} H(n)^{1/n}=2.
+\]
+In particular \(H(n)>F_{n+2}\) for all sufficiently large \(n\).
+\end{corollary}
+
+\Hd{From matrices to orientations.}
+Write a trajectory as rows \(p_0,\ldots,p_{M-1}\), and set \(p_M=p_{M-1}\) for comparisons. The order-regularity test asks that for every \(s<t<M\) there be a column \(i\) with
+\begin{equation}\label{or}
+ p_s(i)\ne p_{s+1}(i)=p_t(i)=p_{t+1}(i).
+\end{equation}
+Hansen and Zwick\refn{2} showed that every such trajectory passes the test. They conjectured that the maximum number of rows is \(F_{n+2}\). For \(n=7\) Hansen reported at least 34 rows. An exhaustive search by Gerencs\'er, Hollanders, Delvenne and Jungers\first{4} corrected this to a maximum of \(33<34=F_9\). Their correction left open the upper bound for the algorithm. Their construction gives \(\Omega(35^{n/10})\) rows. Hollanders' question concerns the size attainable by genuine runs. Our solution constructs different rows and does not settle the realizability of any prescribed extremal matrix.
+
+\Hd{Related bounds.}
+Schurr and Szab\'o\refn{1} obtained lower bounds of order \(2^{n/2}\) for both worst and mean times. The \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/15396}{public Lean proof} of 28 December 2026 contains the construction below and the fixed-\(b\) assertion of Corollary~\ref{rate}. Kozma's preprint of 30 December 2026\first{5} also establishes worst-case base two. His Theorem~1.1 gives
+\[
+ 2^{\,n-O(n^{2/3}(\log n)^{1/3})}\ \le H(n)\le (2+o(1))\,2^n/n .
+\]
+Taking \(d=n-1\) and \(e=1\) in Theorem~\ref{main} reduces the loss in the lower exponent to \(O(\sqrt{n\log n})\). The earlier Lean proof fixes the number of blocks for each \(b\). Section~\ref{sec:bounds} lets this number grow with the dimension.
+
+Our construction and those in Sections~4 and~5.2 of Kozma's paper share reflected Gray order, shifted words and auxiliary bits separated by parity. Kozma controls paths by reorienting convex sets of vertices. Our realization lemma produces all edge directions at once from interpolation data. The one-step transfer to many starts works with either construction. It is a special case of the cube blowup used by Schurr and Szab\'o.\refn{1}
+
+The known upper bound still leaves open whether one can reach \(2^n/n^{O(1)}\) steps. Kozma sketches a polynomial-loss construction for the matrix relaxation.\refn{5} Here the functions used for interpolation need not be affine, so the examples do not give the same lower bound for Howard iteration on discounted Markov decision processes. All running times concern this particular rule.
+
+\section{Realizing prescribed jumps}\label{sec:realize}
+Represent an AUSO by a score \(f:\Qb^I\to\mathbb N\), where \(I\) is the finite coordinate set. Adjacent vertices have unequal scores, edges point uphill, and every face has a unique local maximum. Such a score exists by a topological ordering. A vertex need only beat its neighbors in a face to be a local maximum there.
+
+\begin{lemma}\label{term}
+Each nonstationary jump strictly increases the score. In dimension \(n\) there are at most \(2^n-1\) jumps.
+\end{lemma}
+\begin{proof}
+Reversing all edges in one coordinate preserves the unique sink property. Indeed, in a face using that coordinate, the two opposite facets have one sink each. Exactly one of those sinks has an outgoing edge across the facets. Reversal interchanges their roles. Faces fixing that coordinate are unchanged. Reversing all coordinates therefore gives a unique source on every face of the original orientation.
+
+Free just the outgoing coordinates at \(x\). The resulting face has source \(x\), so \(x\) is its unique minimum, since every minimum is a source. Its antipode in the face is \(Jx\). Thus \(f(Jx)>f(x)\) unless \(Jx=x\). The vertex count gives the bound.
+\end{proof}
+
+Hollanders\refn{3} proved realizability under the odd-and-even-free condition and showed that order-regularity alone does not suffice. Our criterion assigns a vector to each row. In \emph{every} coordinate of largest forward difference we require the comparison in \eqref{or}.
+
+\begin{lemma}[Realization]\label{lift}
+Let \(I\ne\varnothing\) and let \(p_t,q_t\in\Qb^I\) for \(0\le t<M\), where \(M\ge1\). Suppose \(z_t\in\Z^I\) satisfy, for every \(s<t\),
+\begin{equation}\label{cert}
+ i\in\operatorname*{arg\,max}_{j\in I}\bigl(z_t(j)-z_s(j)\bigr)
+ \quad\Longrightarrow\quad
+ p_s(i)\ne q_s(i)=p_t(i)=q_t(i).
+\end{equation}
+Then there is an AUSO with \(Jp_t=q_t\) for every \(t\).
+\end{lemma}
+
+\begin{proof}
+We first prescribe two values at each coordinate of each row, then extend them so that each vertex of the cube determines a contraction of \(\R^I\). Its fixed point will order the vertex relative to its neighbors.
+
+\smallskip\noindent\emph{Prescribing the values.}
+Choose an integer \(K\) so large that \(v_t(i)=Kt+4z_t(i)\) increases by at least two in every coordinate at each step. For \(a\in\Qb\) put
+\[
+ w_t(i,a)=v_t(i)+
+ \begin{cases}
+ 0 & a=p_t(i),\\
+ 1 & a\ne p_t(i),\ a=q_t(i),\\
+ -1 & a\notin\{p_t(i),q_t(i)\}.
+ \end{cases}
+\]
+Thus the current bit gives \(v_t(i)\), and the unique better of the two choices is \(q_t(i)\). Write \(\delta(x,y)=\max\{0,\max_i(x_i-y_i)\}\). We claim that a single \(0\le\rho<1\) satisfies
+\begin{equation}\label{pair}
+ w_t(i,a)-w_s(i,a)\le\rho\,\delta(v_t,v_s)
+ \qquad\text{for all }t,s,i,a.
+\end{equation}
+For \(t\le s\) the left side is nonpositive. For \(t>s\), put \(D=\delta(v_t,v_s)>0\). At a coordinate of largest increase, \eqref{cert} says that the earlier bit changes and the later bit stays at the new value. For each action the added term drops by one, so the increase is \(D-1\). At any other coordinate the increase in \(v\) is at most \(D-4\), and the added term gains at most two. Taking the largest of zero and the finitely many ratios to \(D\) proves \eqref{pair}.
+
+\smallskip\noindent\emph{Extending the values.}
+Define
+\[
+ R_i^a(x)=\min_{0\le s<M}\bigl(w_s(i,a)+\rho\,\delta(x,v_s)\bigr),
+ \qquad (R^p x)_i=R_i^{p(i)}(x).
+\]
+By \eqref{pair}, the minimum at \(v_t\) equals \(w_t(i,a)\). For \(c\ge0\),
+\begin{equation}\label{one}
+ x\le y+c\mathbf1\quad\Longrightarrow\quad R^p x\le R^p y+\rho c\mathbf1,
+\end{equation}
+since the same inequality holds for each term of the minimum. Hence \(R^p\) is monotone and is a contraction in the supremum norm. Let \(V_p\) be its unique fixed point. In particular \(V_{p_t}=v_t\). We will use the comparison
+\begin{equation}\label{compare}
+ x\le R^p x,\qquad R^p y\le y\quad\Longrightarrow\quad x\le y.
+\end{equation}
+Indeed, applying \eqref{one} with \(c=\delta(x,y)\) gives \(c\le\rho c\).
+
+\smallskip\noindent\emph{Orienting all edges.}
+Let \(g(p)_i\) maximize \(R_i^a(V_p)\) over the two bits, with ties resolved in favor of zero. Order vertices by \(p\prec q\) if \(V_p\le V_q\) coordinatewise and, in case of equality, \(q\) has fewer ones. This strict partial order gives a score by counting predecessors. If \(p\prec q\), every predecessor of \(p\), and also \(p\) itself, precedes \(q\).
+
+Changing any nonempty set of bits on which \(p\) differs from \(g(p)\) to the preferred bits gives a vertex \(q\) with \(V_p\le R^q V_p\), hence \(V_p\le V_q\) by \eqref{compare}. Equality forces every change to have been a tie, from one to zero. Thus \(p\prec q\).
+
+Now suppose two distinct vertices \(p,q\) each prefer their own bits wherever they differ. Then \(R^p V_q\le V_q\) and \(R^q V_p\le V_p\). Applying \eqref{compare} twice gives \(V_p=V_q\), so \(g(p)=g(q)\), a contradiction.
+
+On each edge, at least one endpoint therefore prefers to switch, and the strict score increase rules out both. Hence \(J=g\). A face has a local maximum by finiteness, and two such maxima would prefer their own bits wherever they differ. This proves uniqueness. Finally \(g(p_t)=q_t\) by the strict choices at \(v_t\).
+\end{proof}
+
+\section{A long orbit in blocks}\label{sec:blocks}
+\begin{prop}\label{block}
+Let \(h,k\ge1\), \(H=h+1\) and \(r\ge2\) be integers. If
+\begin{equation}\label{capacity}
+ (k+1)^H\bigl((k+1)2^H\bigr)^2\le \binom{r}{\lfloor r/2\rfloor},
+\end{equation}
+there is an AUSO in dimension \(Hk+2r\) with a run of \(2^{hk}-1\) jumps.
+\end{prop}
+
+To see where the extra bits go, write three blocks of data as \(A,B,C\). Ignoring one column that changes between steps, the primary bits in an even row and its successor look like
+\[
+\begin{array}{c|cccc}
+ \text{even}&A&B&C&0\\
+ \text{odd}&0&A&B&C\\ \hline
+ \text{changed bits}&A&A\oplus B&B\oplus C&C .
+\end{array}
+\]
+The bottom row recovers all three blocks from either end. This lets the first or last differing mask locate a witness. The extra \(2r\) bits record enough information to handle the moving column and to compare rows with unequal mask weights.
+
+\subsection{The rows and their integer vectors}
+List the \(M=2^{hk}\) binary words of length \(hk\) in reflected Gray order. Starting from the empty word, append a zero to the preceding list and then a one to its reversal, concatenating the two lists. This visits each word once and changes one bit at a time, including at the join. At time \(t\) write the word as \(h\) successive \(k\)-bit blocks \(B_{t,1},\ldots,B_{t,h}\), with \(B_{t,0}=B_{t,H}=0\). Put
+\[
+ D_{t,j}=B_{t,j}\oplus B_{t,j+1}\quad(0\le j<H).
+\]
+Here \(\oplus\) denotes bitwise addition modulo two. Write \(t^+=\min(t+1,M-1)\). Let \(u_t\) be the column within its block of the bit changed from \(t\) to \(t^+\), choosing column zero at the last row. Columns run from zero to \(k-1\). Outside \(u_t\) all blocks, and thus all masks, agree at \(t,t^+\).
+
+For layer \(j\) and column \(i\) take the primary bit and priority
+\[
+\begin{array}{c|cc}
+ &p_t(j,i)& w_t(j)\\ \hline
+ t\text{ even}&B_{t,j+1}(i)&H-j\\
+ t\text{ odd}&B_{t,j}(i)&j+1 .
+\end{array}
+\]
+On the primary coordinates set
+\begin{equation}\label{score}
+ z_t(j,i)=
+ \begin{cases}
+ 0 & i=u_t,\\
+ 2H & i\ne u_t,\ D_{t,j}(i)=0,\\
+ -2H-w_t(j)& i\ne u_t,\ D_{t,j}(i)=1 .
+ \end{cases}
+\end{equation}
+A primary gain above \(3H\) requires a mask to lose a one. The priorities break ties between layers in the direction from which the common blocks can be recovered.
+
+To finish the row, write \(P_t(u)=(u,(D_{t,j}(u))_{j=0}^{H-1})\). Give the row the label
+\begin{equation}\label{label}
+ \lambda_t=\bigl((|D_{t,j}|)_{j=0}^{H-1},\
+            P_t(u_t),\ P_t(u_{\max(t-1,0)})\bigr),
+\end{equation}
+where \(|D|\) is Hamming weight. Both records use the masks at time \(t\). The second record will be needed when we compare \(s\) to \(t^+\) rather than \(t\). The left side of \eqref{capacity} bounds the number of labels, allowing one spare value for a column index.
+
+Encode distinct labels by distinct subsets of size \(\lfloor r/2\rfloor\) of \(r\) positions. Use two groups of \(r\) auxiliary coordinates, one per parity. In the group of parity \(t\bmod 2\), display the subset for \(\lambda_t\) by ones. In the other group put zeros. This completes \(p_t\). Set \(q_t=p_{t^+}\) on all coordinates. On each auxiliary coordinate set
+\[
+ z_t=\begin{cases}
+ -3H&\text{for }1\to0,\\
+  3H&\text{for }0\to0,\\
+  0&\text{if the destination bit is one}.
+ \end{cases}
+\]
+
+\subsection{Why every largest gain works}
+\begin{proof}[Proof of Proposition~\ref{block}]
+Fix \(s<t\) and call \(z_t(i)-z_s(i)\) the gain of a coordinate. An auxiliary gain above \(3H\) must be \(6H\), coming from \(1\to0\) at \(s\) and \(0\to0\) at \(t\). Such a coordinate satisfies \eqref{cert}. Every primary gain is at most \(5H\).
+
+\smallskip\noindent\emph{No matching label and parity.}
+Suppose neither \(t\) nor \(t^+\) matches \(s\) in both label and parity. Of the distinct rows among \(t,t^+\), at most one has the parity of \(s\). If there is one, its subset differs from that of \(s\) and has the same cardinality. Consequently some position displayed at \(s\) is absent from both later rows in that parity group. This also holds if there is no such row, since \(\lfloor r/2\rfloor>0\). The position is zero at \(s+1\) by the change of parity. Its gain is \(6H\), so every maximum works.
+
+\smallskip\noindent\emph{A matching row.}
+Let \(a\in\{t,t^+\}\) match \(s\) in both label and parity. Their Gray words differ since \(s<a\). At least one mask differs, as the masks recover the word from the zero block on the left. On every differing layer \(j\), equal weights give a column \(i\) with
+\begin{equation}\label{loss}
+ D_{s,j}(i)=1,\qquad D_{a,j}(i)=0.
+\end{equation}
+The first records in \eqref{label} agree, so \(i\ne u_s\) and \(i\ne u_a\). Also \(i\ne u_t\). This follows already if \(a=t\), and if \(a=t+1\) it follows from equality of the second records. Thus \(D_{t,j}(i)=0\), and the gain is \(4H+w_s(j)\).
+
+Conversely, a primary gain above \(3H\) requires \(i\notin\{u_s,u_t\}\) and a mask change from one at \(s\) to zero at \(t\), by \eqref{score}. This implies \eqref{loss} and gives exactly \(4H+w_s(j)\). Thus every primary maximizer must use the highest-priority differing layer. For even \(s\) this is the first such layer. The earlier masks agree, so reconstruction from the left gives \(B_{s,j}=B_{a,j}\). At the chosen column \(p_s\) uses the other block, while \(q_s\) uses this common block. Both later vertices use its bit because the two sides at \(a\) agree there and the column is undisturbed at \(t\). For odd \(s\) use the last differing layer instead. Reconstruction from the right gives \(B_{s,j+1}=B_{a,j+1}\), and now \(p_s\) uses the left block and \(q_s\) the common right block. In either case \eqref{cert} holds. The argument includes \(t^+=t\).
+
+Thus every maximizing coordinate satisfies \eqref{cert}. Lemma~\ref{lift} realizes the \(M\) distinct rows, with precisely \(M-1\) jumps.
+\end{proof}
+
+\section{The cost of a common time}\label{sec:bounds}
+
+\begin{lemma}[One extra jump]\label{pad}
+Let \(h,k,H,r\) satisfy the hypotheses of Proposition~\ref{block}. For integers \(d\ge Hk+2r\) and \(e\ge1\), there is an AUSO in dimension \(d+e\) with common time \(2^{hk}\) at all but at most \(2^d\) vertices.
+\end{lemma}
+\begin{proof}
+Put \(n=d+e\). Identify the cube of Proposition~\ref{block} with the face \(F\) on which every added coordinate is zero. Let \(p\in F\) be the first vertex of its long orbit. On \(F\) add \(n+1\) to the old scores. Elsewhere score a vertex by the number of bits in which it agrees with \(p\).
+
+Every edge in an added coordinate points toward zero, including edges entering \(F\). A face disjoint from \(F\) has a unique local maximum by agreement on the free bits. A face meeting \(F\) has all its local maxima in \(F\) and inherits uniqueness from the original orientation. Adjacent scores differ everywhere. At every exterior vertex the outgoing coordinates are exactly the differences from \(p\), so a single jump takes the vertex to \(p\). Thereafter the run stays in \(F\). The exceptional face has at most \(2^d\) vertices.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+The maximum defining \(C(d,e)\) exists. Orienting every edge toward zero gives time one except at the origin, and Lemma~\ref{term} bounds all times. Since \(e\ge1\) there is at least one nonexceptional start. The argument following the theorem gives the upper bound.
+
+For the lower bound the costs are one extra block of \(k\) bits and two groups of \(r\) bits recording the labels. The leading cost of the latter is \(2h\log_2 k\). Balancing the two costs subject to \(hk\approx d\) suggests \(h\approx\sqrt{d/\log_2 d}\). We give the integer estimates explicitly because the number of layers grows with \(d\).
+
+For a positive integer \(v\) put \(\len(v)=\lfloor\log_2 v\rfloor+1\). Take
+\begin{align*}
+ L&=\len(d),& h&=\bigl\lfloor\sqrt{d/L}\bigr\rfloor,& a&=\len((h+1)L),\\
+ r&=(h+3)a+2(h+1)+L,&
+ k&=\left\lfloor\frac{d-2r}{h+1}\right\rfloor .
+\end{align*}
+We work with \(h\ge8\), which holds for all large \(d\). Since
+\[
+ h^2L\le d<(h+1)^2L,
+\]
+we have \(a\le L\). Using \(L\ge2\) gives
+\[
+ 2r+h+1\le(5h+11)L\le h^2L\le d .
+\]
+Thus \(k\ge1\), \(Hk+2r\le d\), \(k\le(h+1)L\), and \(r+1\le2^L\).
+In particular \(k+1\le2^a\). The largest binomial coefficient is at least the average, so
+\[
+ (k+1)^{h+1}\bigl((k+1)2^{h+1}\bigr)^2
+ \le 2^{r-L}\le\frac{2^r}{r+1}\le \binom{r}{\lfloor r/2\rfloor}.
+\]
+Lemma~\ref{pad} now gives the common time \(2^{hk}\).
+
+It remains to bound the loss. Since \(((h+1)L)^2\le4dL<2^{2+L+\len(L)}\), we have \(2a\le L+\len(L)+3\). Accounting for the remainder in the division by \(h+1\) gives
+\begin{align*}
+ d-hk &\le k+2r+h\\
+      &\le (h+1)L+2r+h\\
+      &\le 2(h+5)\bigl(L+\len(L)+4\bigr)\\
+      &\le 2\left(1+\frac5h\right)
+        \left(1+\frac{\len(L)+4}{L}\right)\sqrt{dL}.
+\end{align*}
+Since \(L\le\log_2 d+1\), the last expression is bounded by \(\gamma(d)\sqrt{d\log_2 d}\), where
+\[
+ \gamma(d)=2\left(1+\frac5h\right)
+ \left(1+\frac{\len(L)+4}{L}\right)\sqrt{1+\frac1{\log_2 d}} .
+\]
+As \(d\) grows, \(h\to\infty\) and \(\len(L)/L\to0\). Thus \(\gamma(d)\to2\) independently of \(e\).
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{rate}]
+Choose \(D\) with \(1-1/D>\log_2 b\), then take \(e=\lfloor n/D\rfloor\) and \(d=n-e\) in Theorem~\ref{main}. The logarithm to base two of the common time is at least \(d-o(d)>n\log_2 b\) eventually. The exceptional fraction is at most \(2^{-e}\). Consequently
+\[
+ (1-2^{-e})b^n < A(n)\le H(n)<2^n
+\]
+for all large \(n\), which proves both limits as \(b\) approaches two. Finally \(F_{n+2}\le(5/3)^{n+1}\) by induction, since \((5/3)^2>1+5/3\). Take \(b=7/4\).
+\end{proof}
+
+\clearpage
+\section*{Formal proofs}
+\begingroup\small
+\addcontentsline{toc}{section}{Formal proofs}
+The \href{\repo}{companion repository} uses Lean 4.36.0 and a pinned Mathlib revision. Each link points to the original Goldbach proof or to a supplementary proof.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Lean proofs\\
+\midrule
+Lemma~\ref{term} &
+\pcode{Runs}{16-L81}{Face patterns}, \pcode{Runs}{83-L131}{ascent and termination}\\
+Lemma~\ref{lift} &
+\gcode{35-L82}{Fixed points}, \gcode{85-L290}{scores}, \gcode{299-L410}{interpolation}, \gcode{418-L501}{realization}\\
+Proposition~\ref{block} &
+\gcode{520-L662}{Labels}, \gcode{678-L895}{matching rows}, \gcode{907-L1035}{Gray construction}\\
+Lemma~\ref{pad} &
+\gcode{1134-L1296}{Face scores}, \gcode{1313-L1350}{one-step transfer}, \pcode{Budget}{13-L26}{block bound}\\
+Theorem~\ref{main} &
+\pcode{Frequency}{9-L41}{Upper bound}, \pcode{Budget}{28-L102}{parameters}, \pcode{Budget}{105-L134}{loss}, \pcode{Loss}{9-L77}{asymptotics}\\
+&\scode{Extrema}{8-L28}{Maximum}, \scode{Extrema}{30-L69}{uniform logarithmic bound}\\
+Corollary~\ref{rate} &
+\gcode{1352-L1410}{Fixed base}, \gcode{1414-L1430}{original statement}, \pcode{Runs}{135-L175}{mean}, \pcode{Frequency}{43-L71}{Fibonacci comparison}\\
+&\scode{Rates}{7-L61}{Extrema}, \scode{Rates}{63-L94}{both limits}, \scode{Rates}{96-L102}{failure of the ceiling}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Lean uses natural-number scores and the predicate \(\mathrm{Long}(f,m,x)\) for distinct iterates through time \(m\) followed by stationarity. The formal definition of \(C(d,e)\) uses a supremum over feasible times. The coefficient \(\gamma(d)\) in its lower bound tends to two independently of \(e\). For \(A(n)\), Lean maximizes the sum of the times before dividing by \(2^n\). The \href{\supp/Audit.lean\#L7-L29}{axiom audit} checks every theorem in all seven proof modules against \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\paragraph{Acknowledgments.}
+I thank \href{https://www.goldbach.tech/}{Our Goldbach Community} for the research platform and proof verification infrastructure, and the Lean and Mathlib contributors for the formalization tools.
+
+\paragraph{Use of AI.}
+OpenAI models in Codex developed the construction, proofs and formalization, searched the literature and drafted the manuscript. Additional AI agents reviewed the mathematics, sources, formal proofs and presentation.
+\endgroup
+
+\section*{References}
+\addcontentsline{toc}{section}{References}
+\begingroup
+\small
+\begin{list}{}{\setlength{\leftmargin}{2.15em}\setlength{\labelwidth}{1.70em}\setlength{\labelsep}{.45em}\setlength{\itemsep}{.45em}\setlength{\parsep}{0pt}}
+\entry{1}{I.~Schurr and T.~Szab\'o. \href{https://doi.org/10.1007/11496915_17}{Jumping doesn't help in abstract cubes}. In \emph{Integer Programming and Combinatorial Optimization}, LNCS \textbf{3509}, Springer, 2005, 225--235. \href{https://page.mi.fu-berlin.de/szabo/PDF/ba.pdf\#page=4}{Section~2} and \href{https://page.mi.fu-berlin.de/szabo/PDF/ba.pdf\#page=6}{Section~4, Theorem~1 and Corollary~1}.}
+\entry{2}{T.~D.~Hansen. \href{https://pure.au.dk/ws/files/428869832/PhD_dissertation_Thomas_Dueholm_Hansen.pdf\#page=87}{\emph{Worst-case Analysis of Strategy Iteration and the Simplex Method}}. PhD dissertation, Aarhus University, 2012, pp.~74--75, Lemma~3.3.1 and Conjecture~3.3.2 (with U.~Zwick).}
+\entry{3}{R.~Hollanders. \href{https://perso.uclouvain.be/romain.hollanders/docs/thesis\%20-\%20Romain\%20Hollanders.pdf\#page=82}{\emph{Decision Making in Large Stochastic and Adversarial Environments: A Complexity Analysis of Policy Iteration}}. PhD thesis, Universit\'e catholique de Louvain, 2015, pp.~72, \href{https://perso.uclouvain.be/romain.hollanders/docs/thesis\%20-\%20Romain\%20Hollanders.pdf\#page=136}{126} and~135.}
+\entry{4}{B.~Gerencs\'er, R.~Hollanders, J.-C.~Delvenne and R.~M.~Jungers. \href{https://doi.org/10.1016/j.jda.2017.04.004}{A complexity analysis of Policy Iteration through combinatorial matrices arising from Unique Sink Orientations}. \emph{J. Discrete Algorithms} \textbf{44} (2017), 21--38. See also \href{https://arxiv.org/pdf/1407.4293v2}{arXiv:1407.4293v2}, Theorems~1 and~2 and Section~6.}
+\entry{5}{L.~Kozma. \href{https://hexagonmath.org/2612.11879v1}{Jumping hardly helps: A nearly tight lower bound for antipodal jumps on acyclic cubes}. Hexagon 2612.11879v1, 30 December 2026, Theorem~1.1, Corollary~2.3 and \S\S\,\mbox{4--6}.}
+\end{list}
+\endgroup
+\end{document}

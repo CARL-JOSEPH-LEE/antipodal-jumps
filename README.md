@@ -1,10 +1,14 @@
 # 超立方体上的同步跳转，为什么几乎所有起点都可能很慢？
 
-[英文论文](manuscript/main.pdf) · [排版源文件](manuscript/main.tex) · [证明索引](#证明索引) · [复现方法](#复现方法)
-
 把 $n$ 位二进制串看成超立方体的顶点。每条边都有方向，整张图无有向环，每个面都有唯一的汇点。在一个顶点上，沿出边改变任意一位都能走到更高处。把这些位**一次全部翻转**，能快多少？
 
 即便一步就能跨过任意多维，最坏运行时间的指数底数仍是 **2**。而且可以构造出这样的定向，让几乎所有起点都要走指数多步，甚至**恰好在同一步**首次抵达汇点。
+
+**Hexagon 英文预印本**　[Long Antipodal Runs on Acyclic Cubes](https://hexagonmath.org/2701.00222v1)
+
+[Zhongshu Li](https://hexagonmath.org/users/user_abbd0e08-0f77-45cf-b74a-f015d55821b1) · 2701.00222v1 · [阅读 PDF（8 页）](https://hexagonmath.org/pdf/2701.00222v1) · [下载 LaTeX 源码](https://hexagonmath.org/src/2701.00222v1) · [BibTeX](https://hexagonmath.org/api/bibtex/2701.00222v1) · [引用信息](CITATION.cff)
+
+[仓库版 PDF](manuscript/main.pdf) · [仓库版源码](manuscript/main.tex) · [证明索引](#证明索引) · [复现方法](#复现方法)
 
 ## 走得越久，必须排除的起点就越多
 
@@ -74,3 +78,5 @@ lake env lean Audit.lean
 [Zhongshu Li](https://orcid.org/0009-0000-8241-0182) · [Our Goldbach 社区](https://www.goldbach.tech/)
 
 感谢提出问题的研究者、Our Goldbach 社区，以及 Lean 和数学库的贡献者。研究、形式化、文献检索、写作和独立复核均有人工智能深度参与，详见论文末尾的声明。引用信息见 [引用文件](CITATION.cff)，许可与原始证明出处见 [许可证](LICENSE) 和 [来源说明](NOTICE)。
+
+英文预印本于 2027 年 1 月 1 日在 Hexagon 公开，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可。仓库代码采用 [Apache 2.0](LICENSE) 许可。引用形式化证明时，请注明所用的 Git 提交哈希。

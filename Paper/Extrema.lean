@@ -1,5 +1,10 @@
-import Paper.Loss
-import Paper.Runs
+module
+-- Module-system port for Palomar. Original source credits are in NOTICE.
+
+public import Paper.Loss
+public import Paper.Runs
+
+@[expose] public section
 
 /-! The extremal function C and the uniform logarithmic form of Theorem 1.1. -/
 namespace JumpBounds

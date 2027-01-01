@@ -1,0 +1,114 @@
+version: v0.4
+project:
+  name: Long Antipodal Runs on Acyclic Cubes
+  description: On an acyclic unique-sink orientation of the (d+e)-cube, flip every outgoing coordinate
+    simultaneously. With at most 2^d exceptional starting vertices and e ≥ 1, the greatest common first
+    hitting time is at most 2^d and at least 2^(d−(2+o(1))√(d log₂ d)), uniformly in e. Both the extremal
+    worst-start and the extremal uniform-start mean times have exponential base two.
+  authors:
+  - Zhongshu Li
+  license: Apache-2.0
+  responsible_maintainers:
+  - Zhongshu Li
+classification:
+  arxiv:
+  - math.CO
+  - cs.DS
+  msc2020:
+  - 05C20
+  - 68Q25
+sources:
+- title: Long Antipodal Runs on Acyclic Cubes
+  authors:
+  - Zhongshu Li
+  id: https://hexagonmath.org/2701.00222v1
+  type: paper
+  relationship: formalizes
+  license: CC-BY-4.0
+  author_endorsement: participated
+  note: Versioned preprint presenting this result. Parts of the formal development preceded the preprint.
+- title: Schurr and Szabó, Jumping Does Not Help in Abstract Cubes
+  id: https://page.mi.fu-berlin.de/szabo/PDF/ba.pdf#page=6
+  relationship: background
+  note: Antipodal jump dynamics and earlier run-length bounds.
+- title: Hollanders, doctoral dissertation, p. 72
+  id: https://perso.uclouvain.be/romain.hollanders/docs/thesis%20-%20Romain%20Hollanders.pdf#page=82
+  relationship: background
+  note: Question on realizing long trajectories in actual unique-sink orientations.
+- title: Hansen, PhD dissertation, Conjecture 3.3.2
+  id: https://pure.au.dk/ws/files/428869832/PhD_dissertation_Thomas_Dueholm_Hansen.pdf#page=87
+  relationship: background
+  note: Background on the related Fibonacci bound.
+- title: Kozma, independent preprint on the worst-case rate
+  id: https://hexagonmath.org/2612.11879v1
+  relationship: background
+  note: Overlapping worst-case exponential rate. The present result includes a uniform exceptional-set
+    budget.
+related_formalizations:
+- id: https://github.com/CARL-JOSEPH-LEE/antipodal-jumps/tree/92b6263f517cc530c62a2106201a6cbf1ac8ae06
+  relationship: adapts
+  note: The paper repository at its pre-migration revision. This branch uses Lean modules and supplies
+    the independent comparison interface.
+- id: https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/f42963b3848633fe23dfe4428f39f006f687d726/lean/Conjectures/AiFoundations/AntipodalJumps.lean
+  relationship: builds-on
+  note: Earlier public Lean source from Our Goldbach. See NOTICE for origins, attributions and dependencies.
+status:
+  scope: The comparison uses actual trajectories. A natural-valued strict potential orients edges uphill
+    and witnesses acyclicity. Each face has a unique sink. Time counts nonstationary jumps and excludes
+    a final query. The lower bound has a single error coefficient converging to two independently of e.
+    The companion base-two conclusion also appears in independent work by Kozma. No claim to an exact
+    order-regular matrix bound is made.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    models:
+    - OpenAI Codex
+    framework: Codex and Lean 4
+    tool_setup: AI-assisted research, Lean implementation, revision, statement transcription and compilation
+      checks using Mathlib.
+    prompting_notes: Develop and check the mathematical argument, then align each public statement with
+      the pinned source.
+  notes: The author directed the project. OpenAI Codex contributed substantially to mathematical research,
+    formal proofs, manuscript preparation and review. Exact model versions and costs across sessions were
+    not tracked here.
+fidelity:
+  divergences: The comparison uses actual trajectories. A natural-valued strict potential orients edges
+    uphill and witnesses acyclicity. Each face has a unique sink. Time counts nonstationary jumps and
+    excludes a final query. The lower bound has a single error coefficient converging to two independently
+    of e. The companion base-two conclusion also appears in independent work by Kozma. No claim to an
+    exact order-regular matrix bound is made.
+review:
+  status: self-assessed
+  notes: Checked against the linked Lean statements and the preprint with AI assistance. No independent
+    human certification of the full correspondence is claimed.
+alignment:
+  namespace: Registry
+  statements:
+  - source: Theorem 1.1, upper bound
+    lean: Registry.optimal_budget
+    module: Solution
+    status: proved
+    note: The supremum is attained and the exceptional-set budget bounds the common time.
+  - source: Theorem 1.1, lower bound
+    lean: Registry.uniform_lower
+    module: Solution
+    status: proved
+    note: The same coefficient tending to two works simultaneously for every positive excess dimension.
+  - source: Corollary 1.2
+    lean: Registry.rates
+    module: Solution
+    status: proved
+    note: The maximal mean and maximal worst-case running times both have exponential base two.
+  - source: Corollary 1.2
+    lean: Registry.fibonacci
+    module: Solution
+    status: proved
+    note: In every sufficiently large dimension some run exceeds the proposed Fibonacci bound.
+acknowledgements: Our Goldbach Community, the Lean and Mathlib contributors, and the authors and contributors
+  credited in the paper and NOTICE.

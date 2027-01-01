@@ -1,4 +1,9 @@
-import Paper.Frequency
+module
+-- Module-system port for Palomar. Original source credits are in NOTICE.
+
+public import Paper.Frequency
+
+@[expose] public section
 
 /-! Termination on any scored cube and the uniform-start mean. -/
 namespace JumpBounds

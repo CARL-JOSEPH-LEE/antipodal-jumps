@@ -80,3 +80,14 @@ lake env lean Audit.lean
 感谢提出问题的研究者、Our Goldbach 社区，以及 Lean 和数学库的贡献者。研究、形式化、文献检索、写作和独立复核均有人工智能深度参与，详见论文末尾的声明。引用信息见 [引用文件](CITATION.cff)，许可与原始证明出处见 [许可证](LICENSE) 和 [来源说明](NOTICE)。
 
 英文预印本于 2027 年 1 月 1 日在 Hexagon 公开，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可。仓库代码采用 [Apache 2.0](LICENSE) 许可。引用形式化证明时，请注明所用的 Git 提交哈希。
+
+## Palomar 核验版本
+
+本分支将论文配套代码迁移到 Lean 模块系统。上文的历史链接、文件哈希及原样保留的说明均对应[迁移前的版本](https://github.com/CARL-JOSEPH-LEE/antipodal-jumps/tree/92b6263f517cc530c62a2106201a6cbf1ac8ae06)。
+
+核验范围见[独立命题](Challenge.lean)、[证明入口](Solution.lean)和[来源与范围说明](formalization.yaml)。命题文件按核验规范留空。证明入口单独导入已证明的模块，不导入命题文件。
+
+```sh
+lake exe cache get
+lake build Challenge Solution
+```

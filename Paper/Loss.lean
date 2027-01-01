@@ -1,4 +1,9 @@
-import Paper.Budget
+module
+-- Module-system port for Palomar. Original source credits are in NOTICE.
+
+public import Paper.Budget
+
+@[expose] public section
 
 /-! The exponent loss. All estimates are independent of the number
 of extra coordinates, and use binary length to avoid rounding conventions. -/

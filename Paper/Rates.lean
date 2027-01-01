@@ -1,4 +1,9 @@
-import Paper.Extrema
+module
+-- Module-system port for Palomar. Original source credits are in NOTICE.
+
+public import Paper.Extrema
+
+@[expose] public section
 
 /-! Extremizing over actual first hitting times, with a uniform initial vertex. -/
 namespace JumpBounds

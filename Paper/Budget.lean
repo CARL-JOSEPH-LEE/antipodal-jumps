@@ -1,4 +1,9 @@
-import Conjectures.AiFoundations.AntipodalJumps
+module
+-- Module-system port for Palomar. Original source credits are in NOTICE.
+
+public import Conjectures.AiFoundations.AntipodalJumps
+
+@[expose] public section
 
 /-! A dimension-sensitive choice of the three free parameters in the
 archived finite construction. The extra coordinates are accounted for

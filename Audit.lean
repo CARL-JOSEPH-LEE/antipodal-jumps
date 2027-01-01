@@ -1,5 +1,16 @@
-import Paper
+module
+-- Module-system port for Palomar. Original source credits are in NOTICE.
+
 import Lean
+import all Conjectures.AiFoundations.AntipodalJumps
+import all Paper.Budget
+import all Paper.Frequency
+import all Paper.Loss
+import all Paper.Runs
+import all Paper.Extrema
+import all Paper.Rates
+
+
 
 /- Walk the actual declarations of the proof modules, including private theorems.
    A missing module, empty proof module or unexpected axiom fails the command. -/

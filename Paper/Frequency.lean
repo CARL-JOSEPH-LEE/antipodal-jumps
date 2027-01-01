@@ -1,4 +1,9 @@
-import Paper.Budget
+module
+-- Module-system port for Palomar. Original source credits are in NOTICE.
+
+public import Paper.Budget
+
+@[expose] public section
 
 /-! The obstruction from later starting positions and the Fibonacci comparison. -/
 

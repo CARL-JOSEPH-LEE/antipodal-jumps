@@ -1,0 +1,16 @@
+Long Antipodal Runs on Acyclic Cubes
+Copyright 2027 Zhongshu Li
+
+Conjectures/AiFoundations/AntipodalJumps.lean is an
+unmodified copy of the proof contributed by Zhongshu Li to Our Goldbach
+Community's goldbach-proofs project, licensed under Apache-2.0.
+
+Source: https://github.com/CGandGameEngineLearner/goldbach-proofs
+Revision: f42963b3848633fe23dfe4428f39f006f687d726
+Path: lean/Conjectures/AiFoundations/AntipodalJumps.lean
+Task: L-ai-foundations-antipodal-jumps
+
+The supplemental Lean modules, audit, documentation and manuscript in
+this repository are provided under the Apache License, Version 2.0.
+Lean, Mathlib and their dependencies retain their respective licenses.
+No third-party papers are redistributed.

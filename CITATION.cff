@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "引用本项目时请注明作者、题名及所用提交。原始形式化证明的出处见 NOTICE。"
+type: software
+title: "Long Antipodal Runs on Acyclic Cubes"
+authors:
+  - family-names: Li
+    given-names: Zhongshu
+    orcid: "https://orcid.org/0009-0000-8241-0182"
+repository-code: "https://github.com/CARL-JOSEPH-LEE/antipodal-jumps"
+license: Apache-2.0
+keywords:
+  - acyclic unique sink orientations
+  - antipodal jumps
+  - policy iteration
+  - order-regular matrices
+  - Lean 4

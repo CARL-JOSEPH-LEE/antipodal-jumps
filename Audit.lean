@@ -9,7 +9,8 @@ run_cmd do
   let env ← getEnv
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for mod in #[`Conjectures.AiFoundations.AntipodalJumps,
-      `Paper.Budget, `Paper.Frequency, `Paper.Loss, `Paper.Runs] do
+      `Paper.Budget, `Paper.Frequency, `Paper.Loss, `Paper.Runs,
+      `Paper.Extrema, `Paper.Rates] do
     let some idx := env.getModuleIdx? mod | throwError "missing module {mod}"
     let mut count : Nat := 0
     for n in env.header.moduleData[idx]!.constNames do

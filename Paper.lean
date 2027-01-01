@@ -1,2 +1,1 @@
-import Paper.Loss
-import Paper.Runs
+import Paper.Rates
